@@ -382,3 +382,14 @@ def test_kelas_kedalaman_negatif_atau_tak_hingga_tidak_diketahui():
     for rusak in (float("inf"), float("-inf"), -5.0):
         assert analisis.kelas_kedalaman(rusak) == "Tidak diketahui"
     assert analisis.kelas_kedalaman(0.0) == "Dangkal (<70 km)"
+
+
+def test_ringkasan_mengabaikan_kedalaman_rusak():
+    df = pd.DataFrame({
+        "waktu_utc": pd.to_datetime(["2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z", "2026-11-01T02:00:00Z"]),
+        "magnitudo": [4.0, 4.5, 5.0],
+        "kedalaman_km": [10.0, float("inf"), -3.0],
+    })
+    r = analisis.ringkasan(df, sekarang=pd.Timestamp("2026-11-02T00:00:00Z"))
+    assert r["kedalaman_median"] == 10.0
+    assert r["persen_dangkal"] == 100.0
