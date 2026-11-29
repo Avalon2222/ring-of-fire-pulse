@@ -98,6 +98,10 @@ def ringkasan(df: pd.DataFrame, sekarang: pd.Timestamp | None = None) -> dict:
     terbaru = df.sort_values("waktu_utc", ascending=False).iloc[0]
     # Magnitudo inf (sel rusak) jangan jadi "gempa terbesar" dan membuat total energi tak hingga.
     df = df.assign(magnitudo=pd.to_numeric(df["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan))
+    # Kedalaman inf/negatif (sel rusak) bukan kedalaman; kelas_kedalaman menganggapnya kosong,
+    # jadi median dan persen dangkal di KPI juga harus mengabaikannya.
+    kedalaman = pd.to_numeric(df["kedalaman_km"], errors="coerce")
+    df = df.assign(kedalaman_km=kedalaman.where(np.isfinite(kedalaman) & (kedalaman >= 0)))
     terbesar = df.sort_values("magnitudo", ascending=False).iloc[0]
     selisih = (df["waktu_utc"].max() - df["waktu_utc"].min()).total_seconds() / 86400
     # Tanpa waktu yang valid selisihnya NaN, dan max(NaN, x) tetap NaN; pakai batas minimal 1 jam.
