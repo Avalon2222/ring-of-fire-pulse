@@ -289,3 +289,12 @@ def test_gabung_gunung_api_level_rusak_dianggap_normal():
     hasil = sumber.gabung_gunung_api(statis, level)
     assert hasil["level"].tolist() == [3, 1, 1]
     assert str(hasil["level"].dtype).startswith("int")
+
+
+def test_parse_usgs_melewati_koordinat_di_luar_jangkauan():
+    def fitur(i, lon, lat):
+        return {"id": i, "properties": {"mag": 5.0, "time": 1700000000000}, "geometry": {"coordinates": [lon, lat, 10]}}
+
+    df = sumber.parse_usgs({"features": [fitur("a", 406.5, -6.1), fitur("b", -6.1, 106.5), fitur("c", 106.5, -6.1), fitur("d", "106,7", "-6,2")]})
+    assert df["id"].tolist() == ["c", "d"]
+    assert df[["lat", "lon"]].values.tolist() == [[-6.1, 106.5], [-6.2, 106.7]]
