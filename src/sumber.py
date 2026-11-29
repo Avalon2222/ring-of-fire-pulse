@@ -138,7 +138,11 @@ def parse_usgs(geojson: dict) -> pd.DataFrame:
         mag = _angka_teks(p.get("mag")) if isinstance(p.get("mag"), str) else _angka(p.get("mag"))
         if len(koord) < 3 or mag is None or p.get("time") is None:
             continue
-        if _angka(koord[0]) is None or _angka(koord[1]) is None:
+        lon, lat = _angka(koord[0]), _angka(koord[1])
+        if lon is None or lat is None:
+            continue
+        # Sama seperti parse_bmkg: koordinat di luar ±90/±180 (tertukar atau rusak) tidak bisa dipetakan.
+        if abs(lat) > 90 or abs(lon) > 180:
             continue
         # Waktu rusak (teks, inf) dilewati; satu baris saja dulu menggagalkan seluruh katalog.
         waktu = p.get("time")
@@ -149,8 +153,8 @@ def parse_usgs(geojson: dict) -> pd.DataFrame:
             {
                 "id": f.get("id"),
                 "waktu_utc": pd.Timestamp(int(waktu_ms), unit="ms", tz="UTC"),
-                "lat": float(koord[1]),
-                "lon": float(koord[0]),
+                "lat": lat,
+                "lon": lon,
                 "magnitudo": mag,
                 # Kedalaman null dibiarkan kosong (NaN) agar gempanya tetap tercatat.
                 "kedalaman_km": _angka(koord[2]),
