@@ -311,7 +311,10 @@ def gabung_gunung_api(statis: pd.DataFrame, level: pd.DataFrame | None) -> pd.Da
     # Nama kosong tidak boleh jadi kunci: merge pandas mencocokkan NaN dengan NaN.
     lvl = lvl[lvl["_k"].fillna("") != ""].drop_duplicates("_k")
     df = df.merge(lvl[["_k", "level", "status", "url_laporan"]], on="_k", how="left").drop(columns="_k")
-    df["level"] = df["level"].fillna(1).astype(int)
+    # Level teks rusak ("x") atau di luar 1-4 dari halaman MAGMA tidak boleh menggagalkan seluruh peta;
+    # anggap Normal (1) seperti gunung yang tidak ada di tabel.
+    level_angka = pd.to_numeric(df["level"], errors="coerce")
+    df["level"] = level_angka.where(level_angka.between(1, 4)).fillna(1).astype(int)
     df["status"] = df["status"].fillna("Normal")
     df["url_laporan"] = df["url_laporan"].fillna("")
     return df
