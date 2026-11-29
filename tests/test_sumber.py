@@ -278,3 +278,14 @@ def test_parse_bmkg_melewati_koordinat_di_luar_jangkauan():
     ]}}
     df = sumber.parse_bmkg(payload)
     assert df[["lat", "lon"]].values.tolist() == [[-6.1, 106.5]]
+
+
+def test_gabung_gunung_api_level_rusak_dianggap_normal():
+    statis = pd.DataFrame({"nama": ["Merapi", "Semeru", "Agung"], "lat": [-7.5, -8.1, -8.3], "lon": [110.4, 112.9, 115.5]})
+    level = pd.DataFrame({
+        "nama": ["Merapi", "Semeru", "Agung"], "provinsi": ["DIY", "Jatim", "Bali"],
+        "level": [3, "x", 9], "status": ["Siaga", "?", "?"], "url_laporan": ["", "", ""],
+    })
+    hasil = sumber.gabung_gunung_api(statis, level)
+    assert hasil["level"].tolist() == [3, 1, 1]
+    assert str(hasil["level"].dtype).startswith("int")
