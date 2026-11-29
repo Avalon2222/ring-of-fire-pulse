@@ -222,6 +222,8 @@ def per_hari(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(columns=["tanggal", "jumlah", "m_maks"])
     d = tambah_kolom(df) if "tanggal_wib" not in df else df
+    # Magnitudo inf (sel rusak) jangan jadi puncak grafik harian; anggap kosong seperti di ringkasan dan zona_aktif.
+    d = d.assign(magnitudo=pd.to_numeric(d["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan))
     g = d.groupby("tanggal_wib").agg(jumlah=("magnitudo", "size"), m_maks=("magnitudo", "max")).reset_index()
     g = g.rename(columns={"tanggal_wib": "tanggal"})
     # Semua waktu kosong (NaT) dibuang groupby; date_range(NaT, NaT) lalu melempar ValueError.

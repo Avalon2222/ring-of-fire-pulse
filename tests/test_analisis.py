@@ -393,3 +393,14 @@ def test_ringkasan_mengabaikan_kedalaman_rusak():
     r = analisis.ringkasan(df, sekarang=pd.Timestamp("2026-11-02T00:00:00Z"))
     assert r["kedalaman_median"] == 10.0
     assert r["persen_dangkal"] == 100.0
+
+
+def test_per_hari_m_maks_mengabaikan_magnitudo_tak_hingga():
+    df = pd.DataFrame({
+        "waktu_utc": pd.to_datetime(["2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z", "2026-11-02T01:00:00Z"]),
+        "magnitudo": [4.0, float("inf"), 5.0],
+        "kedalaman_km": [10.0, 10.0, 10.0],
+    })
+    g = analisis.per_hari(df)
+    assert g["jumlah"].tolist() == [2, 1]
+    assert g["m_maks"].tolist() == [4.0, 5.0]
