@@ -329,7 +329,10 @@ with tab_gunung:
 # ---------------------------------------------------------------------------
 
 with tab_data:
-    tampil = analisis.gunung_terdekat(gempa, gunung)
+    teks_cari = st.text_input("🔎 Cari wilayah atau keterangan", placeholder="mis. laut banda, dirasakan, bmkg")
+    tampil = analisis.cari_gempa(analisis.gunung_terdekat(gempa, gunung), teks_cari)
+    if teks_cari.strip():
+        st.caption(f"{len(tampil):,} dari {len(gempa):,} gempa cocok.")
     tampil = tampil[["waktu_wib", "magnitudo", "kedalaman_km", "kelas_kedalaman", "lat", "lon", "wilayah", "gunung_terdekat", "jarak_gunung_km", "sumber", "keterangan", "url"]]
     st.dataframe(
         tampil.rename(
