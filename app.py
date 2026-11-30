@@ -249,6 +249,34 @@ with tab_gunung:
             height=330,
             column_config={"Laporan": st.column_config.LinkColumn(display_text="MAGMA")},
         )
+    st.markdown("#### Gempa di dekat kota saya")
+    kk1, kk2 = st.columns([1, 2])
+    kota = kk1.selectbox("Kota", list(analisis.KOTA), index=list(analisis.KOTA).index("Jakarta"))
+    radius_kota = kk2.slider("Radius dari pusat kota (km)", 50, 500, 200, 50)
+    dekat = analisis.gempa_dekat_kota(gempa, kota, radius_kota)
+    if dekat.empty:
+        st.info(f"Tidak ada gempa dalam {radius_kota} km dari {kota} pada jendela data ini.")
+    else:
+        terdekat = dekat.iloc[0]
+        st.markdown(
+            f"**{len(dekat)} gempa** dalam {radius_kota} km dari {kota}. Terdekat: M {terdekat['magnitudo']:.1f}, "
+            f"{terdekat['jarak_km']:.0f} km dari pusat kota."
+        )
+        st.dataframe(
+            dekat[["waktu_wib", "magnitudo", "kedalaman_km", "jarak_km", "wilayah"]].rename(
+                columns={"waktu_wib": "Waktu (WIB)", "magnitudo": "M", "kedalaman_km": "Kedalaman (km)", "jarak_km": "Jarak (km)", "wilayah": "Wilayah"}
+            ),
+            hide_index=True,
+            width="stretch",
+            height=260,
+            column_config={
+                "Waktu (WIB)": st.column_config.DatetimeColumn(format="DD MMM YYYY HH:mm"),
+                "M": st.column_config.NumberColumn(format="%.1f"),
+                "Kedalaman (km)": st.column_config.NumberColumn(format="%.0f"),
+                "Jarak (km)": st.column_config.NumberColumn(format="%.0f"),
+            },
+        )
+
     st.markdown("#### Gempa di sekitar gunung api")
     radius = st.slider("Search radius (km)", 20, 150, 50, 10)
     sekitar = analisis.gempa_sekitar_gunung(gempa, gunung, radius)
