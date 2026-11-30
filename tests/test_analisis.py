@@ -426,3 +426,14 @@ def test_gempa_dekat_kota_menolak_kota_dan_radius_aneh():
     with pytest.raises(ValueError):
         analisis.gempa_dekat_kota(df, "Palu", 0)
     assert analisis.gempa_dekat_kota(df.iloc[0:0], "Palu", 100).empty
+
+
+def test_terkuat_urut_magnitudo_lalu_terbaru():
+    df = pd.DataFrame({
+        "id": ["a", "b", "c", "d"],
+        "waktu_utc": ["2026-10-01T00:00Z", "2026-10-03T00:00Z", "2026-10-02T00:00Z", "2026-10-04T00:00Z"],
+        "magnitudo": [5.0, 6.1, 6.1, np.inf],
+    })
+    hasil = analisis.terkuat(df, 3)
+    assert list(hasil["id"]) == ["b", "c", "a"]
+    assert analisis.terkuat(df, -2).empty
