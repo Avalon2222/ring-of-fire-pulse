@@ -404,3 +404,25 @@ def test_per_hari_m_maks_mengabaikan_magnitudo_tak_hingga():
     g = analisis.per_hari(df)
     assert g["jumlah"].tolist() == [2, 1]
     assert g["m_maks"].tolist() == [4.0, 5.0]
+
+
+def test_gempa_dekat_kota_urut_dari_terdekat():
+    df = pd.DataFrame({
+        "id": ["jauh", "dekat", "sedang", "tanpa"],
+        "lat": [-0.9, -7.0, -7.6, np.nan],
+        "lon": [119.87, 110.4, 110.4, 110.4],
+        "magnitudo": [5.0, 3.1, 4.2, 4.0],
+    })
+    hasil = analisis.gempa_dekat_kota(df, "Yogyakarta", 150)
+    assert list(hasil["id"]) == ["sedang", "dekat"]
+    assert hasil["jarak_km"].is_monotonic_increasing
+    assert hasil["jarak_km"].iloc[0] < 30
+
+
+def test_gempa_dekat_kota_menolak_kota_dan_radius_aneh():
+    df = buat_gempa(5)
+    with pytest.raises(ValueError, match="Kota tidak dikenal"):
+        analisis.gempa_dekat_kota(df, "Gotham", 100)
+    with pytest.raises(ValueError):
+        analisis.gempa_dekat_kota(df, "Palu", 0)
+    assert analisis.gempa_dekat_kota(df.iloc[0:0], "Palu", 100).empty

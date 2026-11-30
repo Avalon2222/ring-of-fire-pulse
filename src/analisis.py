@@ -343,3 +343,30 @@ def zona_aktif(df: pd.DataFrame, ukuran_derajat: float = 2.0, teratas: int = 8) 
     # Kotak dengan jumlah sama diurutkan menurut lat/lon supaya hasilnya tetap; head(-n) dicegah.
     g = g.sort_values(["jumlah", "lat", "lon"], ascending=[False, True, True], kind="mergesort")
     return g.head(max(teratas, 0)).reset_index(drop=True)
+
+
+# Kota besar untuk fitur "gempa di dekat kota saya" (lintang, bujur pusat kota).
+KOTA = {
+    "Jakarta": (-6.2, 106.82), "Bandung": (-6.91, 107.61), "Yogyakarta": (-7.8, 110.36), "Surabaya": (-7.25, 112.75),
+    "Denpasar": (-8.65, 115.22), "Mataram": (-8.58, 116.12), "Kupang": (-10.18, 123.6), "Medan": (3.59, 98.67),
+    "Banda Aceh": (5.55, 95.32), "Padang": (-0.95, 100.35), "Bengkulu": (-3.8, 102.27), "Palu": (-0.9, 119.87),
+    "Makassar": (-5.15, 119.43), "Manado": (1.47, 124.84), "Ambon": (-3.7, 128.18), "Ternate": (0.79, 127.38),
+    "Jayapura": (-2.53, 140.72),
+}
+
+
+def gempa_dekat_kota(df: pd.DataFrame, kota: str, radius_km: float = 200.0) -> pd.DataFrame:
+    """Gempa dalam ``radius_km`` dari pusat suatu kota di ``KOTA``, diurutkan dari yang terdekat.
+
+    Menambah kolom ``jarak_km``; gempa tanpa koordinat dilewati. Nama kota yang tidak dikenal ditolak.
+    """
+    if kota not in KOTA:
+        raise ValueError(f"Kota tidak dikenal: {kota!r}. Pilih salah satu dari {', '.join(KOTA)}.")
+    _periksa_positif(radius_km, "radius_km")
+    if df.empty:
+        return df.assign(jarak_km=pd.Series(dtype=float))
+    lat, lon = KOTA[kota]
+    jarak = haversine_km(lat, lon, pd.to_numeric(df["lat"], errors="coerce"), pd.to_numeric(df["lon"], errors="coerce"))
+    hasil = df.assign(jarak_km=jarak)
+    hasil = hasil[hasil["jarak_km"] <= radius_km]
+    return hasil.sort_values("jarak_km", kind="mergesort").reset_index(drop=True)
