@@ -437,3 +437,19 @@ def test_terkuat_urut_magnitudo_lalu_terbaru():
     hasil = analisis.terkuat(df, 3)
     assert list(hasil["id"]) == ["b", "c", "a"]
     assert analisis.terkuat(df, -2).empty
+
+
+def test_ringkasan_kedalaman_tiga_kelas_berurutan():
+    df = pd.DataFrame({"kedalaman_km": [10.0, 20.0, 150.0, np.nan], "magnitudo": [4.0, 5.0, 6.0, 3.0]})
+    hasil = analisis.ringkasan_kedalaman(df)
+    assert list(hasil["kelas"]) == analisis.URUTAN_KEDALAMAN
+    assert list(hasil["jumlah"]) == [2, 1, 0]
+    assert hasil.loc[0, "m_median"] == 4.5 and hasil.loc[0, "m_maks"] == 5.0
+    assert hasil.loc[0, "persen"] == 50.0
+    assert math.isnan(hasil.loc[2, "m_maks"])
+
+
+def test_ringkasan_kedalaman_data_kosong():
+    hasil = analisis.ringkasan_kedalaman(pd.DataFrame({"kedalaman_km": [], "magnitudo": []}))
+    assert list(hasil["jumlah"]) == [0, 0, 0]
+    assert list(hasil["persen"]) == [0.0, 0.0, 0.0]

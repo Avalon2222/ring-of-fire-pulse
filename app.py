@@ -203,6 +203,18 @@ with tab_pola:
     with c4:
         lon_rentang = st.slider("Rentang bujur penampang", 94.0, 142.0, (94.0, 142.0), 1.0, help="Persempit ke satu busur, misalnya 100–115 untuk Sumatra–Jawa, untuk melihat pita Benioff.")
         st.plotly_chart(grafik.penampang_subduksi(gempa, *lon_rentang), width="stretch")
+    st.dataframe(
+        analisis.ringkasan_kedalaman(gempa).rename(
+            columns={"kelas": "Kelas kedalaman", "jumlah": "Gempa", "persen": "Persen", "m_median": "M median", "m_maks": "M maks"}
+        ),
+        hide_index=True,
+        width="stretch",
+        column_config={
+            "Persen": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+            "M median": st.column_config.NumberColumn(format="%.1f"),
+            "M maks": st.column_config.NumberColumn(format="%.1f"),
+        },
+    )
     with st.expander("Mengapa kedalaman penting?"):
         st.markdown(
             """
