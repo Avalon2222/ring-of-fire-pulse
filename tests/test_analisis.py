@@ -453,3 +453,16 @@ def test_ringkasan_kedalaman_data_kosong():
     hasil = analisis.ringkasan_kedalaman(pd.DataFrame({"kedalaman_km": [], "magnitudo": []}))
     assert list(hasil["jumlah"]) == [0, 0, 0]
     assert list(hasil["persen"]) == [0.0, 0.0, 0.0]
+
+
+def test_cari_gempa_semua_kata_di_kolom_teks():
+    df = pd.DataFrame({
+        "wilayah": ["Laut Banda", "Selatan Jawa", None],
+        "keterangan": ["", "Dirasakan II MMI di Pacitan", "Tidak berpotensi tsunami"],
+        "sumber": ["USGS", "BMKG", "BMKG"],
+    })
+    assert len(analisis.cari_gempa(df, "LAUT banda")) == 1
+    assert list(analisis.cari_gempa(df, "bmkg pacitan").index) == [1]
+    assert list(analisis.cari_gempa(df, "tsunami").index) == [2]
+    assert len(analisis.cari_gempa(df, "  ")) == 3
+    assert analisis.cari_gempa(df, "[").empty

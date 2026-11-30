@@ -397,3 +397,21 @@ def ringkasan_kedalaman(df: pd.DataFrame) -> pd.DataFrame:
             "m_maks": float(m.max()) if m.notna().any() else float("nan"),
         })
     return pd.DataFrame(baris, columns=kolom)
+
+
+def cari_gempa(df: pd.DataFrame, teks: str, kolom: tuple[str, ...] = ("wilayah", "keterangan", "gunung_terdekat", "sumber")) -> pd.DataFrame:
+    """Baris yang memuat semua kata di ``teks`` (tidak peka huruf besar-kecil) pada salah satu kolom teks.
+
+    "laut banda" cocok dengan "Laut Banda"; teks kosong mengembalikan semua baris.
+    """
+    kata = str(teks or "").lower().split()
+    if not kata:
+        return df.copy()
+    ada = [k for k in kolom if k in df.columns]
+    if not ada:
+        return df.iloc[0:0].copy()
+    gabung = df[ada].fillna("").astype(str).agg(" ".join, axis=1).str.lower()
+    topeng = pd.Series(True, index=df.index)
+    for k in kata:
+        topeng &= gabung.str.contains(k, regex=False)
+    return df[topeng].copy()
