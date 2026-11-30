@@ -172,6 +172,19 @@ with tab_pola:
         b1.metric("b-value", f"{bv['b']:.2f} ± {bv['galat']:.2f}", "≈ 1 normal untuk zona subduksi", delta_color="off")
         b2.metric("Magnitudo kelengkapan (Mc)", f"{bv['mc']:.1f}", f"{bv['n']} gempa di atas Mc", delta_color="off")
         b3.metric("Perkiraan: 1 gempa M6+ setiap", f"{10 ** (bv['b'] * 6 - bv['a']) * ring['rentang_hari']:.0f} hari", "dari garis Gutenberg–Richter", delta_color="off")
+    with st.expander("🏆 10 gempa terkuat di jendela ini"):
+        st.dataframe(
+            analisis.terkuat(gempa, 10)[["waktu_wib", "magnitudo", "kedalaman_km", "wilayah", "sumber"]].rename(
+                columns={"waktu_wib": "Waktu (WIB)", "magnitudo": "M", "kedalaman_km": "Kedalaman (km)", "wilayah": "Wilayah", "sumber": "Sumber"}
+            ),
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Waktu (WIB)": st.column_config.DatetimeColumn(format="DD MMM YYYY HH:mm"),
+                "M": st.column_config.NumberColumn(format="%.1f"),
+                "Kedalaman (km)": st.column_config.NumberColumn(format="%.0f"),
+            },
+        )
     with st.expander("Apa itu hukum Gutenberg–Richter dan b-value?"):
         st.markdown(
             """

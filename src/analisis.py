@@ -370,3 +370,12 @@ def gempa_dekat_kota(df: pd.DataFrame, kota: str, radius_km: float = 200.0) -> p
     hasil = df.assign(jarak_km=jarak)
     hasil = hasil[hasil["jarak_km"] <= radius_km]
     return hasil.sort_values("jarak_km", kind="mergesort").reset_index(drop=True)
+
+
+def terkuat(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """n gempa dengan magnitudo terbesar; magnitudo kosong/inf dilewati, seri diurutkan dari yang terbaru."""
+    mag = pd.to_numeric(df["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+    kerja = df.assign(magnitudo=mag, _waktu=_ke_utc(df["waktu_utc"]))[mag.notna()]
+    kerja = kerja.sort_values(["magnitudo", "_waktu"], ascending=[False, False], kind="mergesort")
+    return kerja.drop(columns="_waktu").head(max(n, 0)).reset_index(drop=True)
+
