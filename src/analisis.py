@@ -379,3 +379,21 @@ def terkuat(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     kerja = kerja.sort_values(["magnitudo", "_waktu"], ascending=[False, False], kind="mergesort")
     return kerja.drop(columns="_waktu").head(max(n, 0)).reset_index(drop=True)
 
+
+
+def ringkasan_kedalaman(df: pd.DataFrame) -> pd.DataFrame:
+    """Per kelas kedalaman: jumlah gempa, persen, magnitudo median dan maksimum. Selalu tiga baris berurutan."""
+    kolom = ["kelas", "jumlah", "persen", "m_median", "m_maks"]
+    kelas = df["kedalaman_km"].map(kelas_kedalaman) if len(df) else pd.Series(dtype="object")
+    mag = pd.to_numeric(df["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan) if len(df) else pd.Series(dtype=float)
+    baris = []
+    for nama in URUTAN_KEDALAMAN:
+        m = mag[kelas == nama]
+        baris.append({
+            "kelas": nama,
+            "jumlah": int(len(m)),
+            "persen": float(len(m) / len(df) * 100) if len(df) else 0.0,
+            "m_median": float(m.median()) if m.notna().any() else float("nan"),
+            "m_maks": float(m.max()) if m.notna().any() else float("nan"),
+        })
+    return pd.DataFrame(baris, columns=kolom)
