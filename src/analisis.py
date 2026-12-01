@@ -439,3 +439,26 @@ def sebaran_kelas_magnitudo(df: pd.DataFrame) -> pd.DataFrame:
                       "persen": float(jumlah / len(mag) * 100) if len(mag) else 0.0})
         bawah = atas
     return pd.DataFrame(baris)
+
+
+def gempa_susulan(df: pd.DataFrame, id_induk: str, radius_km: float = 100.0, hari: float = 7.0) -> pd.DataFrame:
+    """Gempa yang terjadi SETELAH gempa induk, dalam ``radius_km`` dan ``hari`` sejak gempa induk.
+
+    Ini hanya jendela ruang-waktu sederhana (bukan metode declustering), cukup untuk melihat apakah gempa
+    besar diikuti rentetan gempa kecil. Menambah kolom ``jarak_km`` dan ``jam_setelah``, urut dari yang paling awal.
+    ID yang tidak ada di data ditolak.
+    """
+    _periksa_positif(radius_km, "radius_km")
+    _periksa_positif(hari, "hari")
+    cocok = df[df["id"].astype(str) == str(id_induk)]
+    if cocok.empty:
+        raise ValueError(f"Gempa dengan id {id_induk!r} tidak ada di data.")
+    induk = cocok.iloc[0]
+    waktu = _ke_utc(df["waktu_utc"])
+    t0 = _ke_utc(pd.Series([induk["waktu_utc"]])).iloc[0]
+    jarak = haversine_km(float(induk["lat"]), float(induk["lon"]),
+                         pd.to_numeric(df["lat"], errors="coerce"), pd.to_numeric(df["lon"], errors="coerce"))
+    jam = (waktu - t0).dt.total_seconds() / 3600
+    topeng = (jam > 0) & (jam <= hari * 24) & (jarak <= radius_km)
+    hasil = df.assign(jarak_km=jarak, jam_setelah=jam)[topeng]
+    return hasil.sort_values("jam_setelah", kind="mergesort").reset_index(drop=True)

@@ -193,6 +193,36 @@ with tab_pola:
                 "Kedalaman (km)": st.column_config.NumberColumn(format="%.0f"),
             },
         )
+    with st.expander("🔁 Gempa susulan setelah gempa besar"):
+        calon = analisis.terkuat(gempa, 10)
+        if calon.empty:
+            st.caption("Belum ada gempa dengan magnitudo yang valid.")
+        else:
+            label = {
+                r["id"]: f"M{r['magnitudo']:.1f} · {r['wilayah']} · {pd.Timestamp(r['waktu_wib']):%d %b %H:%M} WIB"
+                for _, r in calon.iterrows()
+            }
+            s1, s2, s3 = st.columns([3, 1, 1])
+            id_induk = s1.selectbox("Gempa induk", list(label), format_func=label.get)
+            radius_susulan = s2.number_input("Radius (km)", 10, 500, 100, 10)
+            hari_susulan = s3.number_input("Hari setelahnya", 1, 30, 7)
+            susulan = analisis.gempa_susulan(gempa, id_induk, radius_susulan, hari_susulan)
+            st.markdown(f"**{len(susulan)} gempa** tercatat dalam {radius_susulan} km dan {hari_susulan} hari setelahnya.")
+            if not susulan.empty:
+                st.dataframe(
+                    susulan[["waktu_wib", "jam_setelah", "magnitudo", "jarak_km", "wilayah"]].rename(
+                        columns={"waktu_wib": "Waktu (WIB)", "jam_setelah": "Jam setelah", "magnitudo": "M", "jarak_km": "Jarak (km)", "wilayah": "Wilayah"}
+                    ),
+                    hide_index=True,
+                    width="stretch",
+                    column_config={
+                        "Waktu (WIB)": st.column_config.DatetimeColumn(format="DD MMM HH:mm"),
+                        "Jam setelah": st.column_config.NumberColumn(format="%.1f"),
+                        "M": st.column_config.NumberColumn(format="%.1f"),
+                        "Jarak (km)": st.column_config.NumberColumn(format="%.0f"),
+                    },
+                )
+            st.caption("Jendela ruang-waktu sederhana. Gempa di radius yang sama belum tentu susulan; bisa juga aktivitas latar.")
     with st.expander("Apa itu hukum Gutenberg–Richter dan b-value?"):
         st.markdown(
             """
