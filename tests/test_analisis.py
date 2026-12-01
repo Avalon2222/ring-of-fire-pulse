@@ -506,3 +506,22 @@ def test_gempa_susulan_jendela_ruang_waktu():
 def test_gempa_susulan_id_tidak_ada_ditolak():
     with pytest.raises(ValueError, match="tidak ada"):
         analisis.gempa_susulan(_katalog_susulan(), "zzz")
+
+
+def test_bandingkan_pekan_memisah_dua_jendela():
+    akhir = pd.Timestamp("2026-10-15 00:00", tz="UTC")
+    df = pd.DataFrame({
+        "waktu_utc": [akhir, akhir - pd.Timedelta(days=2), akhir - pd.Timedelta(days=8), akhir - pd.Timedelta(days=20)],
+        "magnitudo": [5.2, 4.0, 6.0, 7.0],
+    })
+    hasil = analisis.bandingkan_pekan(df).set_index("metrik")
+    assert hasil.loc["Gempa", "pekan_ini"] == 2 and hasil.loc["Gempa", "pekan_lalu"] == 1
+    assert hasil.loc["Gempa M ≥ 5", "perubahan"] == 0
+    assert hasil.loc["M maksimum", "pekan_ini"] == pytest.approx(5.2)
+    # M 7,0 lebih dari 14 hari lalu tidak ikut.
+    assert hasil.loc["M maksimum", "pekan_lalu"] == pytest.approx(6.0)
+
+
+def test_bandingkan_pekan_data_kosong():
+    hasil = analisis.bandingkan_pekan(pd.DataFrame({"waktu_utc": [], "magnitudo": []}))
+    assert list(hasil["pekan_ini"][:2]) == [0, 0]
