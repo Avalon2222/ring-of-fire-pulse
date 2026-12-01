@@ -466,3 +466,18 @@ def test_cari_gempa_semua_kata_di_kolom_teks():
     assert list(analisis.cari_gempa(df, "tsunami").index) == [2]
     assert len(analisis.cari_gempa(df, "  ")) == 3
     assert analisis.cari_gempa(df, "[").empty
+
+
+def test_sebaran_kelas_magnitudo_batas_bawah_ikut_kelasnya():
+    df = buat_gempa(5).assign(magnitudo=[3.9, 4.0, 5.0, 6.95, 7.0])
+    hasil = analisis.sebaran_kelas_magnitudo(df)
+    assert list(hasil["jumlah"]) == [1, 1, 1, 1, 1]
+    assert hasil.loc[0, "kelas"] == "Minor (< 4)" and hasil.loc[4, "kelas"] == "Besar (≥ 7)"
+
+
+def test_sebaran_kelas_magnitudo_abaikan_kosong_dan_inf():
+    df = buat_gempa(4).assign(magnitudo=[4.5, np.nan, np.inf, 4.6])
+    hasil = analisis.sebaran_kelas_magnitudo(df)
+    assert hasil["jumlah"].sum() == 2
+    assert hasil.loc[1, "persen"] == pytest.approx(100.0)
+    assert analisis.sebaran_kelas_magnitudo(df.iloc[0:0])["jumlah"].sum() == 0

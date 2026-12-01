@@ -415,3 +415,27 @@ def cari_gempa(df: pd.DataFrame, teks: str, kolom: tuple[str, ...] = ("wilayah",
     for k in kata:
         topeng &= gabung.str.contains(k, regex=False)
     return df[topeng].copy()
+
+
+KELAS_MAGNITUDO = [
+    (4.0, "Minor (< 4)", "jarang terasa"),
+    (5.0, "Ringan (4–4,9)", "terasa, kerusakan kecil"),
+    (6.0, "Sedang (5–5,9)", "bisa merusak bangunan lemah"),
+    (7.0, "Kuat (6–6,9)", "merusak di area padat"),
+    (math.inf, "Besar (≥ 7)", "kerusakan luas, waspada tsunami"),
+]
+
+
+def sebaran_kelas_magnitudo(df: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah dan persen gempa per kelas magnitudo deskriptif (minor, ringan, sedang, kuat, besar).
+
+    Selalu lima baris berurutan; magnitudo kosong/inf tidak dihitung. Batas bawah ikut kelasnya (M 5,0 = sedang).
+    """
+    mag = pd.to_numeric(df["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna() if len(df) else pd.Series(dtype=float)
+    baris, bawah = [], -math.inf
+    for atas, nama, dampak in KELAS_MAGNITUDO:
+        jumlah = int(((mag >= bawah) & (mag < atas)).sum())
+        baris.append({"kelas": nama, "dampak": dampak, "jumlah": jumlah,
+                      "persen": float(jumlah / len(mag) * 100) if len(mag) else 0.0})
+        bawah = atas
+    return pd.DataFrame(baris)
