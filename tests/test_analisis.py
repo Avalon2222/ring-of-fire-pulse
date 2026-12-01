@@ -481,3 +481,28 @@ def test_sebaran_kelas_magnitudo_abaikan_kosong_dan_inf():
     assert hasil["jumlah"].sum() == 2
     assert hasil.loc[1, "persen"] == pytest.approx(100.0)
     assert analisis.sebaran_kelas_magnitudo(df.iloc[0:0])["jumlah"].sum() == 0
+
+
+def _katalog_susulan() -> pd.DataFrame:
+    t0 = pd.Timestamp("2026-10-10 00:00", tz="UTC")
+    return pd.DataFrame({
+        "id": ["induk", "a", "b", "jauh", "lama", "sebelum"],
+        "waktu_utc": [t0, t0 + pd.Timedelta(hours=1), t0 + pd.Timedelta(hours=30), t0 + pd.Timedelta(hours=2),
+                      t0 + pd.Timedelta(days=10), t0 - pd.Timedelta(hours=1)],
+        "lat": [-8.0, -8.2, -7.9, -2.0, -8.0, -8.0],
+        "lon": [116.0, 116.1, 116.2, 120.0, 116.0, 116.0],
+        "magnitudo": [6.5, 4.1, 3.8, 4.0, 3.5, 3.9],
+        "kedalaman_km": 10.0, "wilayah": "Lombok", "sumber": "BMKG", "keterangan": "", "url": "",
+    })
+
+
+def test_gempa_susulan_jendela_ruang_waktu():
+    hasil = analisis.gempa_susulan(_katalog_susulan(), "induk", radius_km=100, hari=7)
+    assert list(hasil["id"]) == ["a", "b"]
+    assert hasil.loc[0, "jam_setelah"] == pytest.approx(1.0)
+    assert (hasil["jarak_km"] < 100).all()
+
+
+def test_gempa_susulan_id_tidak_ada_ditolak():
+    with pytest.raises(ValueError, match="tidak ada"):
+        analisis.gempa_susulan(_katalog_susulan(), "zzz")
