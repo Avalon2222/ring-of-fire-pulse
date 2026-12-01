@@ -462,3 +462,28 @@ def gempa_susulan(df: pd.DataFrame, id_induk: str, radius_km: float = 100.0, har
     topeng = (jam > 0) & (jam <= hari * 24) & (jarak <= radius_km)
     hasil = df.assign(jarak_km=jarak, jam_setelah=jam)[topeng]
     return hasil.sort_values("jam_setelah", kind="mergesort").reset_index(drop=True)
+
+
+def bandingkan_pekan(df: pd.DataFrame, sekarang: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Tujuh hari terakhir vs tujuh hari sebelumnya: jumlah gempa, M ≥ 5, magnitudo maksimum, energi (Hiroshima).
+
+    Bawaan ``sekarang`` = waktu gempa terbaru di data, supaya data offline/sample tetap bermakna.
+    Kolom ``perubahan`` = selisih pekan ini dikurangi pekan lalu.
+    """
+    waktu = _ke_utc(df["waktu_utc"]) if len(df) else pd.Series(dtype="datetime64[ns, UTC]")
+    if sekarang is None:
+        sekarang = waktu.max() if waktu.notna().any() else pd.Timestamp.now(tz="UTC")
+    sekarang = _sekarang(sekarang)
+    mag = pd.to_numeric(df["magnitudo"], errors="coerce").replace([np.inf, -np.inf], np.nan) if len(df) else pd.Series(dtype=float)
+
+    def angka(mulai: pd.Timestamp, akhir: pd.Timestamp) -> list[float]:
+        m = mag[(waktu > mulai) & (waktu <= akhir)]
+        energi = setara_hiroshima(float(m.dropna().map(energi_joule).sum()))
+        return [len(m), int((m >= 5).sum()), float(m.max()) if m.notna().any() else float("nan"), round(energi, 2)]
+
+    ini = angka(sekarang - pd.Timedelta(days=7), sekarang)
+    lalu = angka(sekarang - pd.Timedelta(days=14), sekarang - pd.Timedelta(days=7))
+    hasil = pd.DataFrame({"metrik": ["Gempa", "Gempa M ≥ 5", "M maksimum", "Energi (bom Hiroshima)"],
+                          "pekan_ini": ini, "pekan_lalu": lalu})
+    hasil["perubahan"] = hasil["pekan_ini"] - hasil["pekan_lalu"]
+    return hasil

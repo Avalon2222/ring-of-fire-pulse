@@ -264,6 +264,13 @@ with tab_pola:
         )
 
     st.markdown("#### Waktu")
+    pekan = analisis.bandingkan_pekan(gempa)
+    p1, p2, p3, p4 = st.columns(4)
+    for kolom_kpi, (_, r) in zip((p1, p2, p3, p4), pekan.iterrows()):
+        bulat = r["metrik"] in ("Gempa", "Gempa M ≥ 5")
+        nilai = "-" if pd.isna(r["pekan_ini"]) else (f"{r['pekan_ini']:.0f}" if bulat else f"{r['pekan_ini']:.1f}")
+        selisih = None if pd.isna(r["perubahan"]) else (f"{r['perubahan']:+.0f}" if bulat else f"{r['perubahan']:+.1f}")
+        kolom_kpi.metric(f"{r['metrik']}, 7 hari terakhir", nilai, selisih, delta_color="off", help="Dibanding 7 hari sebelumnya.")
     c5, c6 = st.columns(2)
     c5.plotly_chart(grafik.garis_waktu_harian(gempa), width="stretch")
     c6.plotly_chart(grafik.grafik_energi(gempa), width="stretch")
