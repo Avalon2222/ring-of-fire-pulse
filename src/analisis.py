@@ -487,3 +487,32 @@ def bandingkan_pekan(df: pd.DataFrame, sekarang: pd.Timestamp | None = None) -> 
                           "pekan_ini": ini, "pekan_lalu": lalu})
     hasil["perubahan"] = hasil["pekan_ini"] - hasil["pekan_lalu"]
     return hasil
+
+
+def temuan_cepat(df: pd.DataFrame) -> list[str]:
+    """Beberapa kalimat temuan singkat (gempa terkuat, wilayah teramai, porsi dangkal, hari tersibuk).
+
+    Kalimat yang datanya tidak tersedia dilewati; data kosong menghasilkan list kosong.
+    """
+    if df.empty:
+        return []
+    kalimat = []
+    kuat = terkuat(df, 1)
+    if len(kuat):
+        r = kuat.iloc[0]
+        kalimat.append(f"Gempa terkuat: M {r['magnitudo']:.1f} di {r['wilayah']}.")
+    wilayah = df["wilayah"].dropna().astype(str).str.strip()
+    wilayah = wilayah[wilayah != ""].value_counts()
+    if len(wilayah):
+        kalimat.append(f"Wilayah paling sering disebut: {wilayah.index[0]} ({int(wilayah.iloc[0])} gempa).")
+    kedalaman = pd.to_numeric(df["kedalaman_km"], errors="coerce")
+    kedalaman = kedalaman[np.isfinite(kedalaman) & (kedalaman >= 0)]
+    if len(kedalaman):
+        kalimat.append(f"{(kedalaman < 70).mean() * 100:.0f}% gempa berpusat dangkal (< 70 km), kelas yang paling terasa di permukaan.")
+    tanggal = _ke_utc(df["waktu_utc"]).dt.tz_convert(ZONA_WIB).dt.date.dropna()
+    if len(tanggal):
+        per_hari = tanggal.value_counts().sort_index()
+        puncak = per_hari.idxmax()
+        bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][puncak.month - 1]
+        kalimat.append(f"Hari tersibuk (WIB): {puncak.day} {bulan} {puncak.year} dengan {int(per_hari.max())} gempa.")
+    return kalimat

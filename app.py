@@ -123,6 +123,9 @@ tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(["🗺️ Map", "�
 # ---------------------------------------------------------------------------
 
 with tab_peta:
+    temuan = analisis.temuan_cepat(gempa)
+    if temuan:
+        st.markdown("**Temuan cepat:** " + " · ".join(temuan))
     kolom_peta, kolom_daftar = st.columns([3, 1.15])
     with kolom_daftar:
         st.markdown("#### Terbaru")

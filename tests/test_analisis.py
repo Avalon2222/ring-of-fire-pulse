@@ -525,3 +525,17 @@ def test_bandingkan_pekan_memisah_dua_jendela():
 def test_bandingkan_pekan_data_kosong():
     hasil = analisis.bandingkan_pekan(pd.DataFrame({"waktu_utc": [], "magnitudo": []}))
     assert list(hasil["pekan_ini"][:2]) == [0, 0]
+
+
+def test_temuan_cepat_isi_kalimat():
+    df = _katalog_susulan()
+    kalimat = analisis.temuan_cepat(df)
+    assert kalimat[0] == "Gempa terkuat: M 6.5 di Lombok."
+    assert kalimat[1] == "Wilayah paling sering disebut: Lombok (6 gempa)."
+    assert kalimat[2].startswith("100% gempa berpusat dangkal")
+    # Dalam WIB, induk, a, jauh, dan "sebelum" (06:00 WIB) jatuh pada 10 Oktober.
+    assert kalimat[3] == "Hari tersibuk (WIB): 10 Okt 2026 dengan 4 gempa."
+
+
+def test_temuan_cepat_kosong():
+    assert analisis.temuan_cepat(_katalog_susulan().iloc[0:0]) == []
