@@ -93,3 +93,34 @@ def teks_bagikan(df: pd.DataFrame, hari: int, mag_min: float, sekarang: pd.Times
     if len(teks) > batas:
         teks = teks[: batas - 1].rstrip() + "…"
     return teks
+
+
+KETERANGAN_KOLOM = {
+    "id": "ID kejadian dari sumber (USGS/BMKG)",
+    "waktu_utc": "Waktu kejadian (UTC)", "waktu_wib": "Waktu kejadian (WIB)",
+    "lat": "Lintang episentrum", "lon": "Bujur episentrum",
+    "magnitudo": "Magnitudo (skala sumber)", "kedalaman_km": "Kedalaman hiposentrum (km)",
+    "kelas_kedalaman": "Dangkal (< 70 km), menengah (70–300 km), dalam (> 300 km)",
+    "wilayah": "Nama wilayah menurut sumber", "sumber": "USGS atau BMKG",
+    "keterangan": "Catatan tambahan (mis. dirasakan)", "url": "Tautan ke halaman kejadian",
+    "energi_joule": "Energi yang dilepaskan (joule)", "setara_hiroshima": "Energi dalam satuan bom Hiroshima",
+    "gunung_terdekat": "Gunung api terdekat", "jarak_gunung_km": "Jarak ke gunung api terdekat (km)",
+}
+
+
+def kamus_kolom(df: pd.DataFrame, keterangan: dict[str, str] | None = None) -> pd.DataFrame:
+    """Kamus kolom otomatis: nama, tipe data, persentase terisi, contoh nilai, dan keterangan."""
+    keterangan = KETERANGAN_KOLOM if keterangan is None else keterangan
+    baris = []
+    for kolom in df.columns:
+        seri = df[kolom]
+        terisi = seri.notna() & ~seri.astype(str).str.strip().eq("")
+        contoh = seri[terisi]
+        baris.append({
+            "kolom": kolom,
+            "tipe": str(seri.dtype),
+            "terisi_persen": round(float(terisi.mean() * 100), 1) if len(seri) else 0.0,
+            "contoh": str(contoh.iloc[0]) if len(contoh) else "",
+            "keterangan": keterangan.get(kolom, ""),
+        })
+    return pd.DataFrame(baris, columns=["kolom", "tipe", "terisi_persen", "contoh", "keterangan"])

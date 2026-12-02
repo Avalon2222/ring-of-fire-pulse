@@ -71,3 +71,19 @@ def test_teks_bagikan_lengkap_dan_dipotong():
 
 def test_teks_bagikan_kosong():
     assert "tidak ada gempa M ≥ 5.0" in laporan.teks_bagikan(buat_gempa(0), 7, 5.0)
+
+
+def test_kamus_kolom_terisi_contoh_keterangan():
+    df = buat_gempa(4)
+    df.loc[0, "kedalaman_km"] = float("nan")
+    kamus = laporan.kamus_kolom(df).set_index("kolom")
+    assert kamus.loc["kedalaman_km", "terisi_persen"] == 75.0
+    assert kamus.loc["keterangan", "terisi_persen"] == 0.0 and kamus.loc["keterangan", "contoh"] == ""
+    assert kamus.loc["id", "contoh"] == "s0"
+    assert kamus.loc["kelas_kedalaman", "keterangan"] if "kelas_kedalaman" in kamus.index else True
+    assert kamus.loc["magnitudo", "keterangan"] == "Magnitudo (skala sumber)"
+
+
+def test_kamus_kolom_kosong_dan_kustom():
+    kamus = laporan.kamus_kolom(pd.DataFrame(columns=["x"]), {"x": "uji"})
+    assert kamus.iloc[0].to_dict() == {"kolom": "x", "tipe": "object", "terisi_persen": 0.0, "contoh": "", "keterangan": "uji"}
