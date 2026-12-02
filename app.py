@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, grafik, peta, sumber
+from src import analisis, grafik, laporan, peta, sumber
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -402,6 +402,10 @@ with tab_data:
     )
     csv = tampil.to_csv(index=False).encode("utf-8")
     st.download_button("⬇️ Download CSV", csv, file_name=f"gempa_indonesia_{datetime.now(timezone.utc):%Y%m%d}.csv", mime="text/csv")
+    with st.expander("🩺 Cek kualitas data (sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: ID ganda, magnitudo atau kedalaman tidak wajar, koordinat di luar jangkauan, "
+                   "waktu kosong atau di masa depan. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(gempa), width="stretch", hide_index=True)
     st.markdown(
         """
         **Sumber**
