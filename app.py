@@ -407,6 +407,9 @@ with tab_data:
         file_name=f"laporan_gempa_{datetime.now(timezone.utc):%Y%m%d}.md", mime="text/markdown",
         help="Angka utama, gempa terkuat, dan wilayah teramai sesuai filter, dalam format Markdown.",
     )
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(gempa, hari, mag_min), language=None)
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: ID ganda, magnitudo atau kedalaman tidak wajar, koordinat di luar jangkauan, "
                    "waktu kosong atau di masa depan. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

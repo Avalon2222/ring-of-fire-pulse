@@ -78,3 +78,18 @@ def laporan_markdown(df: pd.DataFrame, hari: int, mag_min: float, sekarang: pd.T
     baris += [f"| {nama} | {jumlah} |" for nama, jumlah in wilayah.items()]
     baris += ["", "_Sumber: USGS, BMKG, MAGMA Indonesia; diolah di Ring of Fire Pulse._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, hari: int, mag_min: float, sekarang: pd.Timestamp | None = None, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    if df.empty:
+        return f"Ring of Fire Pulse: tidak ada gempa M ≥ {mag_min:.1f} dalam {hari} hari terakhir."
+    r = analisis.ringkasan(df, sekarang)
+    teks = (
+        f"Ring of Fire Pulse: {r['jumlah']:,} gempa M ≥ {mag_min:.1f} di Indonesia dalam {hari} hari terakhir "
+        f"(≈ {r['per_hari']:.1f}/hari). Terkuat M{r['m_maks']:.1f} di {r['terbesar']['wilayah']}; "
+        f"{r['persen_dangkal']:.0f}% dangkal. #gempa #RingOfFire"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

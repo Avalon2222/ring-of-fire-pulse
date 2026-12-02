@@ -56,3 +56,18 @@ def test_laporan_markdown_lengkap():
 def test_laporan_markdown_kosong():
     teks = laporan.laporan_markdown(analisis.tambah_kolom(buat_gempa(0)), 7, 4.0)
     assert "Tidak ada gempa" in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    df = analisis.tambah_kolom(buat_gempa(30))
+    sekarang = df["waktu_utc"].max() + pd.Timedelta(hours=1)
+    teks = laporan.teks_bagikan(df, 30, 2.5, sekarang)
+    assert teks.startswith("Ring of Fire Pulse: 30 gempa M ≥ 2.5 di Indonesia dalam 30 hari terakhir")
+    assert f"Terkuat M{df['magnitudo'].max():.1f}" in teks
+    assert teks.endswith("#gempa #RingOfFire") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(df, 30, 2.5, sekarang, batas=40)
+    assert len(pendek) == 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    assert "tidak ada gempa M ≥ 5.0" in laporan.teks_bagikan(buat_gempa(0), 7, 5.0)
