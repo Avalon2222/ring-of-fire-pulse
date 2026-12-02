@@ -414,6 +414,12 @@ with tab_data:
         st.caption("Pemeriksaan otomatis: ID ganda, magnitudo atau kedalaman tidak wajar, koordinat di luar jangkauan, "
                    "waktu kosong atau di masa depan. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
         st.dataframe(laporan.cek_kualitas(gempa), width="stretch", hide_index=True)
+    with st.expander("📖 Kamus kolom"):
+        st.caption("Tipe data, persentase terisi, dan contoh nilai setiap kolom; berguna sebelum mengolah CSV hasil unduhan.")
+        st.dataframe(
+            laporan.kamus_kolom(gempa), width="stretch", hide_index=True,
+            column_config={"terisi_persen": st.column_config.ProgressColumn("Terisi", format="%.0f%%", min_value=0, max_value=100)},
+        )
     st.markdown(
         """
         **Sumber**
