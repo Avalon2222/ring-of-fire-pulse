@@ -402,6 +402,11 @@ with tab_data:
     )
     csv = tampil.to_csv(index=False).encode("utf-8")
     st.download_button("⬇️ Download CSV", csv, file_name=f"gempa_indonesia_{datetime.now(timezone.utc):%Y%m%d}.csv", mime="text/csv")
+    st.download_button(
+        "📝 Unduh laporan Markdown", laporan.laporan_markdown(gempa, hari, mag_min).encode("utf-8"),
+        file_name=f"laporan_gempa_{datetime.now(timezone.utc):%Y%m%d}.md", mime="text/markdown",
+        help="Angka utama, gempa terkuat, dan wilayah teramai sesuai filter, dalam format Markdown.",
+    )
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: ID ganda, magnitudo atau kedalaman tidak wajar, koordinat di luar jangkauan, "
                    "waktu kosong atau di masa depan. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

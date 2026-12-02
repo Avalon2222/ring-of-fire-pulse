@@ -40,3 +40,19 @@ def test_cek_kualitas_menangkap_masalah():
 def test_cek_kualitas_kosong():
     hasil = laporan.cek_kualitas(buat_gempa(0))
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap():
+    df = analisis.tambah_kolom(buat_gempa(40))
+    sekarang = df["waktu_utc"].max() + pd.Timedelta(hours=1)
+    teks = laporan.laporan_markdown(df, 30, 2.5, sekarang)
+    assert teks.startswith("# Ring of Fire Pulse: gempa M ≥ 2.5 dalam 30 hari terakhir")
+    assert "Jumlah gempa: **40**" in teks
+    assert f"Terkuat: **M{df['magnitudo'].max():.1f}**" in teks
+    assert "## 5 gempa terkuat" in teks and teks.count("\n| ") >= 8
+    assert "## Wilayah teramai" in teks
+
+
+def test_laporan_markdown_kosong():
+    teks = laporan.laporan_markdown(analisis.tambah_kolom(buat_gempa(0)), 7, 4.0)
+    assert "Tidak ada gempa" in teks

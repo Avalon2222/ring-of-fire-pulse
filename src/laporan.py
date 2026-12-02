@@ -50,3 +50,31 @@ def cek_kualitas(df: pd.DataFrame, sekarang: pd.Timestamp | None = None) -> pd.D
     catat("Wilayah kosong", wilayah_kosong, wilayah_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, hari: int, mag_min: float, sekarang: pd.Timestamp | None = None, n_teratas: int = 5) -> str:
+    """Laporan Markdown: filter, angka utama, gempa terkuat, dan sebaran per wilayah."""
+    baris = [f"# Ring of Fire Pulse: gempa M ≥ {mag_min:.1f} dalam {hari} hari terakhir", ""]
+    if df.empty:
+        baris += ["_Tidak ada gempa yang cocok dengan filter._"]
+        return "\n".join(baris)
+    r = analisis.ringkasan(df, sekarang)
+    baris += [
+        f"- Jumlah gempa: **{r['jumlah']:,}** (≈ {r['per_hari']:.1f} per hari)",
+        f"- Terkuat: **M{r['m_maks']:.1f}** di {r['terbesar']['wilayah']}",
+        f"- Magnitudo median: **M{r['m_median']:.1f}**, kedalaman median **{r['kedalaman_median']:.0f} km**",
+        f"- Gempa dangkal (< 70 km): **{r['persen_dangkal']:.0f}%**",
+    ]
+    for kalimat in analisis.temuan_cepat(df):
+        baris.append(f"- {kalimat}")
+    kuat = analisis.terkuat(df, n_teratas)
+    baris += ["", f"## {len(kuat)} gempa terkuat", "", "| Waktu (WIB) | M | Kedalaman | Wilayah |", "|---|---|---|---|"]
+    for g in kuat.itertuples():
+        waktu = pd.Timestamp(g.waktu_utc).tz_convert("Asia/Jakarta").strftime("%d %b %H:%M")
+        kedalaman = f"{g.kedalaman_km:.0f} km" if pd.notna(g.kedalaman_km) else "-"
+        baris.append(f"| {waktu} | {g.magnitudo:.1f} | {kedalaman} | {g.wilayah} |")
+    wilayah = df["wilayah"].value_counts().head(n_teratas)
+    baris += ["", "## Wilayah teramai", "", "| Wilayah | Gempa |", "|---|---|"]
+    baris += [f"| {nama} | {jumlah} |" for nama, jumlah in wilayah.items()]
+    baris += ["", "_Sumber: USGS, BMKG, MAGMA Indonesia; diolah di Ring of Fire Pulse._"]
+    return "\n".join(baris)
