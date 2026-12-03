@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, grafik, laporan, peta, sumber
+from src import analisis, glosarium, grafik, laporan, peta, sumber
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -444,6 +444,15 @@ with tab_data:
 # ---------------------------------------------------------------------------
 
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: magnitudo", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.markdown(
         """
         #### Alur data
