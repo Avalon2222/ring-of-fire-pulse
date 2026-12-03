@@ -65,6 +65,13 @@ with st.sidebar:
                             value=tautan.baca_pilihan(params_url, "hari", [7, 14, 30], 30), format_func=lambda h: f"{h} hari")
     mag_min = st.slider("Minimum magnitude", 2.5, 6.0, tautan.baca_angka(params_url, "mag", 2.5, 6.0, 2.5), 0.1)
     kelas = st.multiselect("Depth class", analisis.URUTAN_KEDALAMAN, default=analisis.URUTAN_KEDALAMAN)
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"sumber": "offline" if offline else "live", "hari": hari, "mag": mag_min}
+    bawaan_url = {"sumber": "live", "hari": 30, "mag": 2.5}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     st.markdown("### 🗺️ Map layers")
     tampil_gempa = st.checkbox("Earthquakes", True)
     tampil_gunung = st.checkbox("Volcanoes", True)
