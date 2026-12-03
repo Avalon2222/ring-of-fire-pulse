@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, glosarium, grafik, laporan, peta, sumber
+from src import analisis, glosarium, grafik, laporan, peta, sumber, tautan
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -51,11 +51,19 @@ def format_menit(menit: float) -> str:
 # ---------------------------------------------------------------------------
 
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.markdown("### ⚙️ Settings")
-    mode = st.radio("Data source", ["Live (BMKG + USGS + MAGMA)", "Offline (sample data)"], index=0)
+    mode = st.radio("Data source", ["Live (BMKG + USGS + MAGMA)", "Offline (sample data)"],
+                    index=1 if tautan.baca_pilihan(params_url, "sumber", ["live", "offline"], "live") == "offline" else 0)
     offline = mode.startswith("Offline")
-    hari = st.select_slider("USGS catalog window", options=[7, 14, 30], value=30, format_func=lambda h: f"{h} hari")
-    mag_min = st.slider("Minimum magnitude", 2.5, 6.0, 2.5, 0.1)
+    hari = st.select_slider("USGS catalog window", options=[7, 14, 30],
+                            value=tautan.baca_pilihan(params_url, "hari", [7, 14, 30], 30), format_func=lambda h: f"{h} hari")
+    mag_min = st.slider("Minimum magnitude", 2.5, 6.0, tautan.baca_angka(params_url, "mag", 2.5, 6.0, 2.5), 0.1)
     kelas = st.multiselect("Depth class", analisis.URUTAN_KEDALAMAN, default=analisis.URUTAN_KEDALAMAN)
     st.markdown("### 🗺️ Map layers")
     tampil_gempa = st.checkbox("Earthquakes", True)
