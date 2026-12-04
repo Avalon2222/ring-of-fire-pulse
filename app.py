@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, glosarium, grafik, laporan, peta, sumber, tautan
+from src import aksesibel, analisis, glosarium, grafik, laporan, peta, sumber, tautan
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -182,8 +182,8 @@ with tab_peta:
 with tab_pola:
     st.markdown("#### Magnitudo")
     c1, c2 = st.columns(2)
-    c1.plotly_chart(grafik.histogram_magnitudo(gempa), width="stretch")
-    c2.plotly_chart(grafik.grafik_gutenberg_richter(gempa["magnitudo"]), width="stretch")
+    aksesibel.tampilkan_grafik(c1, "g1", grafik.histogram_magnitudo(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c2, "g2", grafik.grafik_gutenberg_richter(gempa["magnitudo"]), width="stretch")
     bv = analisis.b_value(gempa["magnitudo"])
     if not pd.isna(bv["b"]):
         b1, b2, b3 = st.columns(3)
@@ -255,10 +255,10 @@ with tab_pola:
 
     st.markdown("#### Kedalaman")
     c3, c4 = st.columns(2)
-    c3.plotly_chart(grafik.sebaran_kedalaman(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c3, "g3", grafik.sebaran_kedalaman(gempa), width="stretch")
     with c4:
         lon_rentang = st.slider("Rentang bujur penampang", 94.0, 142.0, (94.0, 142.0), 1.0, help="Persempit ke satu busur, misalnya 100–115 untuk Sumatra–Jawa, untuk melihat pita Benioff.")
-        st.plotly_chart(grafik.penampang_subduksi(gempa, *lon_rentang), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g4", grafik.penampang_subduksi(gempa, *lon_rentang), width="stretch")
     st.dataframe(
         analisis.ringkasan_kedalaman(gempa).rename(
             columns={"kelas": "Kelas kedalaman", "jumlah": "Gempa", "persen": "Persen", "m_median": "M median", "m_maks": "M maks"}
@@ -290,11 +290,11 @@ with tab_pola:
         selisih = None if pd.isna(r["perubahan"]) else (f"{r['perubahan']:+.0f}" if bulat else f"{r['perubahan']:+.1f}")
         kolom_kpi.metric(f"{r['metrik']}, 7 hari terakhir", nilai, selisih, delta_color="off", help="Dibanding 7 hari sebelumnya.")
     c5, c6 = st.columns(2)
-    c5.plotly_chart(grafik.garis_waktu_harian(gempa), width="stretch")
-    c6.plotly_chart(grafik.grafik_energi(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c5, "g5", grafik.garis_waktu_harian(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c6, "g6", grafik.grafik_energi(gempa), width="stretch")
     c7, c8 = st.columns(2)
-    c7.plotly_chart(grafik.grafik_per_jam(gempa), width="stretch")
-    c8.plotly_chart(grafik.grafik_jeda(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c7, "g7", grafik.grafik_per_jam(gempa), width="stretch")
+    aksesibel.tampilkan_grafik(c8, "g8", grafik.grafik_jeda(gempa), width="stretch")
     jeda = analisis.jeda_antar_gempa(gempa)
     if not jeda.empty:
         st.markdown(
@@ -307,7 +307,7 @@ with tab_pola:
     st.markdown("#### Ruang")
     zona = analisis.zona_aktif(gempa)
     c9, c10 = st.columns([1.2, 1])
-    c9.plotly_chart(grafik.grafik_zona(zona), width="stretch")
+    aksesibel.tampilkan_grafik(c9, "g9", grafik.grafik_zona(zona), width="stretch")
     with c10:
         st.markdown("**Zona paling ramai**")
         st.dataframe(
@@ -324,7 +324,7 @@ with tab_pola:
 
 with tab_gunung:
     g1, g2 = st.columns([1, 1.4])
-    g1.plotly_chart(grafik.grafik_level_gunung(gunung), width="stretch")
+    aksesibel.tampilkan_grafik(g1, "g10", grafik.grafik_level_gunung(gunung), width="stretch")
     with g2:
         st.markdown("**Gunung api Level II ke atas**")
         aktif = gunung[gunung["level"] >= 2].sort_values(["level", "nama"], ascending=[False, True])
