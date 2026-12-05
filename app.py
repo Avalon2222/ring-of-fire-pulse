@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, grafik, laporan, peta, sumber, tautan
+from src import aksesibel, analisis, glosarium, grafik, kesegaran, laporan, peta, sumber, tautan
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -129,6 +129,17 @@ k3.metric("Terbesar", f"M {ring['m_maks']:.1f}", f"{ring['terbesar']['kedalaman_
 k4.metric("Denyut 24 jam", f"{dny['terakhir']} gempa", f"{dny['rasio']:.1f}× laju harian", delta_color="off")
 k5.metric("Gunung Siaga/Awas", f"{len(siaga)}", ", ".join(siaga["nama"].head(3)) if not siaga.empty else "tidak ada", delta_color="off")
 k6.metric("Energi (× bom Hiroshima)", f"{ring['energi_hiroshima']:.1f}×", f"M median {ring['m_median']:.1f}", delta_color="off")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Gempa" + (" (data contoh)" if hasil.offline else ""), gempa_semua["waktu_utc"],
+                              "statis" if hasil.offline else "langsung"),
+    kesegaran.ringkas_dataset("Level gunung api MAGMA", [sumber.muat_sample()[2]["diambil"] if hasil.offline else hasil.waktu_ambil],
+                              "statis" if hasil.offline else "langsung", baris=len(gunung)),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(["🗺️ Map", "📈 Patterns", "🌋 Volcanoes", "📋 Data & Sources", "🧭 How it works"])
 
@@ -459,6 +470,12 @@ with tab_data:
 # ---------------------------------------------------------------------------
 
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: magnitudo", key="cari_istilah")
