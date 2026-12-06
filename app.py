@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, grafik, kesegaran, laporan, panduan, peta, sumber, tautan
+from src import aksesibel, analisis, glosarium, grafik, kesegaran, laporan, mulai_cepat, panduan, peta, sumber, tautan
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -152,6 +152,10 @@ def tampilkan_tip(label: str) -> None:
 
 
 LABEL_TAB = ["🗺️ Map", "📈 Patterns", "🌋 Volcanoes", "📋 Data & Sources", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 
