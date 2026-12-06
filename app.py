@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, grafik, kesegaran, laporan, peta, sumber, tautan
+from src import aksesibel, analisis, glosarium, grafik, kesegaran, laporan, panduan, peta, sumber, tautan
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
 
@@ -140,8 +140,19 @@ KESEGARAN = [
                               "statis" if hasil.offline else "langsung", baris=len(gunung)),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(["🗺️ Map", "📈 Patterns", "🌋 Volcanoes", "📋 Data & Sources", "🧭 How it works"])
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Map", "📈 Patterns", "🌋 Volcanoes", "📋 Data & Sources", "🧭 How it works"]
+tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 
 # ---------------------------------------------------------------------------
@@ -149,6 +160,7 @@ tab_peta, tab_pola, tab_gunung, tab_data, tab_cara = st.tabs(["🗺️ Map", "�
 # ---------------------------------------------------------------------------
 
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = analisis.temuan_cepat(gempa)
     if temuan:
         st.markdown("**Temuan cepat:** " + " · ".join(temuan))
@@ -191,6 +203,7 @@ with tab_peta:
 # ---------------------------------------------------------------------------
 
 with tab_pola:
+    tampilkan_tip(LABEL_TAB[1])
     st.markdown("#### Magnitudo")
     c1, c2 = st.columns(2)
     aksesibel.tampilkan_grafik(c1, "g1", grafik.histogram_magnitudo(gempa), width="stretch")
@@ -334,6 +347,7 @@ with tab_pola:
 # ---------------------------------------------------------------------------
 
 with tab_gunung:
+    tampilkan_tip(LABEL_TAB[2])
     g1, g2 = st.columns([1, 1.4])
     aksesibel.tampilkan_grafik(g1, "g10", grafik.grafik_level_gunung(gunung), width="stretch")
     with g2:
@@ -403,6 +417,7 @@ with tab_gunung:
 # ---------------------------------------------------------------------------
 
 with tab_data:
+    tampilkan_tip(LABEL_TAB[3])
     teks_cari = st.text_input("🔎 Cari wilayah atau keterangan", placeholder="mis. laut banda, dirasakan, bmkg")
     tampil = analisis.cari_gempa(analisis.gunung_terdekat(gempa, gunung), teks_cari)
     if teks_cari.strip():
@@ -470,6 +485,7 @@ with tab_data:
 # ---------------------------------------------------------------------------
 
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[4])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
