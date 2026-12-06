@@ -37,6 +37,16 @@ di suatu tempat di nusantara, bumi bergetar. Umpan datanya tersedia untuk umum, 
 tiga format berbeda: JSON BMKG, GeoJSON USGS, dan halaman HTML MAGMA. Proyek ini menyatukannya dalam satu peta,
 menghapus catatan ganda, lalu bertanya: adakah pola di balik denyut itu?
 
+## 🚀 Mulai dari sini
+
+**Seberapa sering Indonesia dan sekitarnya diguncang gempa, dan di mana saja?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ Map**: Lihat gempa terbaru di Cincin Api, lalu naikkan Minimum magnitude di sidebar untuk gempa yang terasa.
+2. **📈 Patterns**: Pelajari pola gempa susulan dan kedalaman gempa pada satu penampang wilayah.
+3. **🌋 Volcanoes**: Cek gunung api berstatus Level II ke atas beserta gempa di sekitarnya.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
