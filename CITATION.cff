@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "The Pulse of the Ring of Fire"
+abstract: "The ground never sleeps. Live map of Indonesia's earthquakes and volcanoes from BMKG, USGS and MAGMA Indonesia, with magnitude, depth and time patterns."
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/ring-of-fire-pulse"
+url: "https://ring-of-fire-pulse.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "bmkg"
+  - "earthquake"
+  - "folium"
+  - "geospatial"
+  - "indonesia"
+  - "maps"
+  - "open-data"
+  - "plotly"
+references:
+  - type: data
+    title: "Data Terbuka BMKG: gempa terkini dan gempa dirasakan"
+    authors:
+      - name: "Badan Meteorologi, Klimatologi, dan Geofisika"
+    url: "https://data.bmkg.go.id/"
+  - type: data
+    title: "USGS FDSN Event Web Service"
+    authors:
+      - name: "U.S. Geological Survey"
+    url: "https://earthquake.usgs.gov/fdsnws/event/1/"
+  - type: data
+    title: "MAGMA Indonesia: tingkat aktivitas gunung api"
+    authors:
+      - name: "PVMBG, Badan Geologi"
+    url: "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas"
+  - type: data
+    title: "Volcanoes of the World"
+    authors:
+      - name: "Smithsonian Institution, Global Volcanism Program"
+    url: "https://volcano.si.edu/"

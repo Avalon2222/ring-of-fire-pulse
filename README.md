@@ -152,6 +152,21 @@ ring-of-fire-pulse/
 - Garis palung digambar tangan sebagai orientasi, bukan data batas lempeng resmi.
 - Halaman MAGMA dibaca dengan ekspresi reguler; perubahan tata letak situs akan membuat bagian itu jatuh ke data contoh.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). The Pulse of the Ring of Fire [Perangkat lunak]. GitHub. https://github.com/Avalon2222/ring-of-fire-pulse. Aplikasi web: https://ring-of-fire-pulse.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Data Terbuka BMKG: gempa terkini dan gempa dirasakan](https://data.bmkg.go.id/), Badan Meteorologi, Klimatologi, dan Geofisika
+- [USGS FDSN Event Web Service](https://earthquake.usgs.gov/fdsnws/event/1/), U.S. Geological Survey. Lisensi: Domain publik
+- [MAGMA Indonesia: tingkat aktivitas gunung api](https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas), PVMBG, Badan Geologi
+- [Volcanoes of the World](https://volcano.si.edu/), Smithsonian Institution, Global Volcanism Program
+
 ## Lisensi
 
 Kode berlisensi MIT. Data milik lembaga masing-masing dan tunduk pada ketentuan penggunaannya.
