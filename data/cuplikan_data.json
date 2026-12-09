@@ -1,0 +1,79 @@
+{
+  "dibuat": "2026-12-09T13:15:27+07:00",
+  "berkas": {
+    "gunung_api.csv": {
+      "nama": "gunung_api.csv",
+      "ukuran": 4078,
+      "baris": 69,
+      "kolom": [
+        "nama",
+        "lat",
+        "lon",
+        "elevasi_m",
+        "provinsi",
+        "sumber"
+      ],
+      "sidik": "4f928832c5d2"
+    },
+    "sample/bmkg_dirasakan.json": {
+      "nama": "sample/bmkg_dirasakan.json",
+      "ukuran": 5137,
+      "baris": 1,
+      "kolom": [
+        "Infogempa"
+      ],
+      "sidik": "9a275e4edcec"
+    },
+    "sample/bmkg_terkini.json": {
+      "nama": "sample/bmkg_terkini.json",
+      "ukuran": 4452,
+      "baris": 1,
+      "kolom": [
+        "Infogempa"
+      ],
+      "sidik": "72d24adda27f"
+    },
+    "sample/magma_level.csv": {
+      "nama": "sample/magma_level.csv",
+      "ukuran": 6063,
+      "baris": 69,
+      "kolom": [
+        "nama",
+        "provinsi",
+        "level",
+        "status",
+        "url_laporan"
+      ],
+      "sidik": "09dd49140c6f"
+    },
+    "sample/meta.json": {
+      "nama": "sample/meta.json",
+      "ukuran": 193,
+      "baris": 5,
+      "kolom": [
+        "catatan",
+        "diambil",
+        "hari",
+        "jumlah_usgs",
+        "magnitudo_min"
+      ],
+      "sidik": "c5a4a43622e1"
+    },
+    "sample/usgs.json": {
+      "nama": "sample/usgs.json",
+      "ukuran": 51510,
+      "baris": 144,
+      "kolom": [
+        "mag",
+        "magType",
+        "place",
+        "status",
+        "time",
+        "tsunami",
+        "type",
+        "url"
+      ],
+      "sidik": "eeb48c557bfa"
+    }
+  }
+}

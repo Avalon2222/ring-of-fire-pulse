@@ -12,7 +12,8 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from src import (
-    aksesibel, analisis, glosarium, grafik, kesegaran, laporan, mulai_cepat, panduan, peta, sitasi, sumber, tautan,
+    aksesibel, analisis, cuplikan, glosarium, grafik, kesegaran, laporan, mulai_cepat, panduan, peta, sitasi, sumber,
+    tautan,
 )
 
 st.set_page_config(page_title="The Pulse of the Ring of Fire", page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
@@ -497,6 +498,16 @@ with tab_cara:
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
                    "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
         st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+    with st.expander(cuplikan.JUDUL):
+        st.caption(cuplikan.PENGANTAR)
+        cuplikan_lama = cuplikan.muat_cuplikan()
+        if cuplikan_lama is None:
+            st.info(cuplikan.TANPA_CUPLIKAN)
+        else:
+            daftar_perubahan = cuplikan.bandingkan(cuplikan_lama, cuplikan.buat_cuplikan())
+            pesan = st.warning if cuplikan.ada_perubahan(daftar_perubahan) else st.success
+            pesan(cuplikan.teks_ringkasan(daftar_perubahan, cuplikan_lama.get("dibuat")))
+            st.dataframe(pd.DataFrame(cuplikan.tabel_perubahan(daftar_perubahan)), hide_index=True, width="stretch")
 
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander(sitasi.JUDUL):
