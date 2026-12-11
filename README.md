@@ -152,6 +152,21 @@ ring-of-fire-pulse/
 - Garis palung digambar tangan sebagai orientasi, bukan data batas lempeng resmi.
 - Halaman MAGMA dibaca dengan ekspresi reguler; perubahan tata letak situs akan membuat bagian itu jatuh ke data contoh.
 
+## 📒 Kamus data
+
+Setiap kolom di berkas CSV dan JSON folder `data/` dirangkum otomatis: jenis (angka bulat, angka desimal, tanggal,
+boolean, kategori, atau teks), jumlah baris terisi, nilai unik, nilai terkecil dan terbesar, serta beberapa contoh.
+Bagian **📒 Kamus data** di tab penjelasan menampilkannya per berkas dan bisa diunduh sebagai Markdown; salinan
+yang sudah dibuat tersimpan di [`docs/KAMUS_DATA.md`](docs/KAMUS_DATA.md). Jenisnya ditebak dari isinya, jadi
+kolom berisi `ya/tidak` tercatat sebagai boolean dan kolom tanggal berformat ISO 8601 tercatat sebagai tanggal.
+
+Setelah data berubah, perbarui kamusnya:
+
+```bash
+python -m src.kamus_data          # tulis ulang docs/KAMUS_DATA.md
+python -m src.kamus_data --cek    # pastikan berkas dan kolomnya masih sama (keluar 1 kalau beda)
+```
+
 ## 🔍 Cari di semua data
 
 Pertanyaan yang paling sering muncul saat membuka folder `data/` adalah "kata ini ada di berkas mana?". Bagian
